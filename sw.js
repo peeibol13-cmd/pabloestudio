@@ -1,7 +1,7 @@
 // PabloEstudio · service worker
 // Guarda la web en el móvil para que abra rápido y también sin conexión.
 // Al cambiar index.html, cambia VERSION (pbe-v7 -> pbe-v7...) para que los móviles se actualicen.
-var VERSION = "pbe-v8";
+var VERSION = "pbe-v9";
 var CORE = [
   "./",
   "index.html",
