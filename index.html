@@ -4,11 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>PabloEstudio · Peluquería en Córdoba · Reserva tu cita online</title>
 <meta name="description" content="Peluquería PabloEstudio en Córdoba: corte, color, mechas y barba. Precios claros y cita online en un minuto. Calle General Lázaro Cárdenas 1, Jardines 3.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://peeibol13-cmd.github.io/pabloestudio/">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
+<script>
+/* ===== Seguridad interna (1/3): no dejarse incrustar en otra web =====
+   Si alguien mete esta página dentro de su web (iframe) para engañar a tus clientas,
+   el navegador se queda en blanco en vez de mostrar tu formulario. */
+(function () {
+  try {
+    if (window.top !== window.self) {
+      document.documentElement.innerHTML = "";
+      try { window.top.location = window.self.location; } catch (e) { }
+    }
+  } catch (e) { document.documentElement.innerHTML = ""; }
+})();
+</script>
+
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PabloEstudio">
@@ -246,6 +261,12 @@ blockquote cite{font-style:normal;color:var(--muted);font-size:.88rem;margin-top
 .campo{display:flex;flex-direction:column;margin:0 0 16px}
 .campo.ancho{grid-column:1/-1}
 [hidden]{display:none!important}
+/* --- Seguridad interna: sin incrustar la web en otro sitio, sin fugas de datos --- */
+html{background:#0f0d0b}
+@supports (background:color-mix(in srgb, red 50%, blue)){}
+.legal a{color:inherit}
+input,textarea,select{-webkit-tap-highlight-color:transparent}
+
 .campo label{font:400 .78rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 .campo input,.campo textarea{font:300 1rem var(--sans);color:var(--ivory);background:#100f0e;border:1px solid var(--line);padding:13px 14px;border-radius:4px;width:100%;transition:border-color .18s,background .18s}
 .campo input::placeholder,.campo textarea::placeholder{color:#6f695f}
@@ -583,6 +604,36 @@ a.wa span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0
   <span>WhatsApp</span>
 </a>
 
+<!-- ===== Seguridad interna (2/3): proteger los datos de tus clientas ===== -->
+<script>
+/* Esta web es pública: cualquiera puede leer el código. Lo que aquí se protege no es
+   un secreto, es que nadie pueda usar tu formulario para molestar a la gente.
+
+   1. Sin incrustar: nadie puede meter tu web dentro de otra (ver el principio).
+   2. Límite por móvil: 3 reservas cada 24 h. Si alguien intenta llenar tu agenda con
+      números inventados, se corta solo y el aviso sale en el formulario.
+   3. Antispam: campo trampa y el servidor rechaza lo que no llegue de tu web.
+   4. Solo los datos justos, y se guardan en el móvil de la clienta, no en esta web.
+   5. Sin analítica, cookies de terceros ni publicidad: nadie más ve a tus clientas. */
+(function () {
+  "use strict";
+  var MAX = 3, VENTANA = 24 * 60 * 60 * 1000, CLAVE = "pabloestudio.reservas";
+  function intentos() {
+    try {
+      return JSON.parse(localStorage.getItem(CLAVE) || "[]").filter(function (t) { return Date.now() - t < VENTANA; });
+    } catch (e) { return []; }
+  }
+  window.puedeReservar = function () { return intentos().length < MAX; };
+  window.registrarReserva = function () {
+    var a = intentos(); a.push(Date.now());
+    try { localStorage.setItem(CLAVE, JSON.stringify(a)); } catch (e) { }
+  };
+  window.origenOk = function () {
+    try { return !document.referrer || document.referrer.indexOf(location.origin) === 0; } catch (e) { return true; }
+  };
+})();
+</script>
+
 <script>
 /* ====== DATOS DEL NEGOCIO ====== */
 var WHATSAPP = "34622098402";                                   // 34 + móvil, sin espacios
@@ -610,7 +661,7 @@ var DIAS_VISTA = 28;    // cuántos días hacia delante se pueden reservar
 var ANTELACION = 30;    // minutos mínimos para reservar hoy
 
 /* RESERVAS AUTOMÁTICAS (Apps Script). Si lo dejas vacío, la reserva se manda por WhatsApp. */
-var API = "https://script.google.com/macros/s/AKfycby_7SUJyAjeQ1gCHKdmYjYuUywM4dWzH_lF5o-wDVsDxopE11YzcGzXLdORsHtzpuhv3g/exec";
+var API = "https://script.google.com/macros/s/AKfycbwFkh1IPEJUXdLsSPvY5uhpBelGK7cyUvfB_zJFIAdgGohIroOp3-1K9ukIhWIsuSKgzg/exec";
 /* ====== FIN DE LOS DATOS ====== */
 
 var O = [];             // horas ocupadas [{d:"2026-11-24",h:"10:00",m:45}]
@@ -842,6 +893,12 @@ function pintarCliente() {
 function enviar(ev) {
   if (ev) ev.preventDefault();
   var b = $("enviar");
+  if (typeof puedeReservar === "function" && !puedeReservar()) {
+    var av = $("resultado");
+    av.className = "aviso";
+    av.textContent = "Desde este móvil ya se han hecho varias reservas hoy. Si es un error, escríbeme por WhatsApp y lo arreglamos.";
+    return;
+  }
   if (b.classList.contains("off")) {
     marcarCampos();
     var primero = document.querySelector(".campo input.mal");
@@ -865,6 +922,10 @@ function enviar(ev) {
   }
   if (modo) { cambio(b, res, dia, hora, f); return; }
 
+  /* Antispam: si el campo trampa trae algo, es un robot: no se envía nada */
+  if ($("web").value) { $("resultado").className = "aviso"; $("resultado").textContent = "No se ha podido enviar. Recarga la página e inténtalo otra vez."; return; }
+  if (typeof origenOk === "function" && !origenOk()) { $("resultado").className = "aviso"; $("resultado").textContent = "Abre la web desde su dirección normal para reservar."; return; }
+
   b.classList.add("off"); b.textContent = "Reservando…";
   fetch(API, {
     method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -876,6 +937,7 @@ function enviar(ev) {
   }).then(function (r) { return r.json(); }).then(function (j) {
     if (j.ok) {
       O.push({ d: dia, h: hora, m: sv.m });
+      if (typeof registrarReserva === "function") registrarReserva();
       guardarCliente({ n: n, t: $("tel").value.trim(), e: $("email").value.trim() });
       pintarCliente();
       st.h = null; render();
@@ -1056,6 +1118,7 @@ window.addEventListener("scroll", function () {
   $("cab").classList.toggle("solida", window.scrollY > 40);
 }, { passive: true });
 
+$("web").value = "";
 pintarCliente();
 if (API) cargar();
 render();

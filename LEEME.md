@@ -14,6 +14,9 @@ Publicada en GitHub Pages: https://peeibol13-cmd.github.io/pabloestudio/
 | `robots.txt` y `sitemap.xml` | Para que Google la encuentre. |
 | `fotos/` | Fotos del estudio y de los trabajos. |
 | `icons/` | Iconos de la app instalable. |
+| `COMO-SUBIR.md` | Cómo subir estos archivos a GitHub, paso a paso. |
+| `SEGURIDAD.md` | Qué protege la web y qué tienes que revisar en Google. |
+| `PASO-5-URL-APPS-SCRIPT.md` | Cómo pegar la URL del Apps Script y volver a publicar, paso a paso. |
 | `apps-script/Codigo.gs` | El script de Google que guarda las citas y avisa. Se pega en Apps Script, **no se sube a GitHub**. |
 
 ## Cómo subir los cambios a GitHub
@@ -45,6 +48,7 @@ Todo está en `index.html`, en el bloque `DATOS DEL NEGOCIO`:
 3. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**.
    Quién tiene acceso: **Cualquier usuario**. Autoriza los permisos.
 4. Copia la URL (acaba en `/exec`) y pégala en `API` dentro de `index.html`.
+   Los pasos con detalle, uno a uno, están en **`PASO-5-URL-APPS-SCRIPT.md`**.
 5. En la hoja, cada reserva es una fila. Para cancelar, cambia el Estado a `Cancelada`.
    Para bloquear una hora, añade una fila con Estado `Bloqueada`.
 

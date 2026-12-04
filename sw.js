@@ -1,7 +1,7 @@
 // PabloEstudio · service worker
 // Guarda la web en el móvil para que abra rápido y también sin conexión.
-// Al cambiar index.html, cambia VERSION (pbe-v7 -> pbe-v7...) para que los móviles se actualicen.
-var VERSION = "pbe-v9";
+// Al cambiar index.html, cambia VERSION (pbe-v8 -> pbe-v9...) para que los móviles se actualicen.
+var VERSION = "pbe-v8";
 var CORE = [
   "./",
   "index.html",
@@ -30,6 +30,9 @@ self.addEventListener("activate", function (e) {
   self.clients.claim();
 });
 
+/* Seguridad: solo se atienden peticiones de esta misma web.
+   Lo que vaya a otro dominio (Apps Script, mapa, WhatsApp) va directo, sin pasar por aquí,
+   así el service worker no guarda ni reenvía datos de nadie. */
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
